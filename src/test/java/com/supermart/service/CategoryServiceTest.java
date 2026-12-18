@@ -97,7 +97,6 @@ class CategoryServiceTest {
         verify(categoryRepository).findByName("Bakery");
     }
 
-    // Test 4: Category Not Found By ID
     @Test
     void testCategoryNotFoundById() {
 
@@ -122,7 +121,36 @@ class CategoryServiceTest {
         );
     }
 
-    // Test 6: Delete Category
+    @Test
+    void testUpdateCategory() {
+
+        Category category = new Category(
+                "Bakery",
+                "Bread and bakery products"
+        );
+        category.setId(30001L);
+
+        CategoryRequest request = new CategoryRequest();
+        request.setName("Fresh Bakery");
+        request.setDescription("Fresh bread and bakery products");
+
+        when(categoryRepository.findById(30001L))
+                .thenReturn(Optional.of(category));
+        when(categoryRepository.save(any(Category.class)))
+                .thenAnswer(invocation -> invocation.getArgument(0));
+
+        CategoryResponse response =
+                categoryService.updateCategory(30001L, request);
+
+        assertEquals(30001L, response.getId());
+        assertEquals("Fresh Bakery", response.getName());
+        assertEquals("Fresh bread and bakery products",
+                response.getDescription());
+
+        verify(categoryRepository).findById(30001L);
+        verify(categoryRepository).save(category);
+    }
+
     @Test
     void testDeleteCategory() {
 
